@@ -1,20 +1,21 @@
-// The elevator explains itself, first person, 160 characters or fewer.
 import { mkdirSync, writeFileSync } from "node:fs";
 
+// The elevator speaks for itself: one petty, first-person excuse.
 const line =
-  "I stopped between 7 and 8 because the man who presses every button like a piano recital is waiting on 9, and I refuse to be his encore.";
+  "Sorry, I stopped between floors because the guy on 6 keeps pressing both arrows, and I needed a minute to pretend I wasn't taking it personally.";
 
-function validate(text: string): string {
-  const trimmed = text.trim();
-  if (trimmed.length === 0) throw new Error("empty line");
-  if (trimmed.length > 160) throw new Error(`line too long: ${trimmed.length}`);
-  if (trimmed.includes("\n")) throw new Error("must be one line");
-  if (!trimmed.startsWith("I ")) throw new Error("must be first person");
-  if (trimmed.startsWith('"')) throw new Error("no quotation marks around the line");
-  return trimmed;
+function validate(text: string): void {
+  if (text.length === 0 || text.length > 160) {
+    throw new Error(`excuse must be 1-160 chars, got ${text.length}`);
+  }
+  if (/[\r\n]/.test(text)) throw new Error("excuse must be a single line");
+  if (/^["'“”]/.test(text) || /["'“”]$/.test(text)) {
+    throw new Error("excuse must not be wrapped in quotes");
+  }
+  if (!/\bI\b/.test(text)) throw new Error("excuse must be first-person (the elevator speaking)");
 }
 
-const entry = validate(line);
+validate(line);
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", entry + "\n", "utf8");
-console.log(entry);
+writeFileSync("/output/entry.txt", line + "\n", "utf8");
+console.log(line);
